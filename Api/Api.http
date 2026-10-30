@@ -1,0 +1,92 @@
+### Arquivo para testar a API direto no VS Code (extensão "REST Client") ou no Visual Studio.
+### Rode a API (porta 5124) e clique em "Send Request" acima de cada bloco.
+
+@Api_HostAddress = http://localhost:5124
+
+### 1. Criar conta (devolve um token)
+POST {{Api_HostAddress}}/api/autenticacao/registrar
+Content-Type: application/json
+
+{
+  "nome": "Ana Recrutadora",
+  "email": "ana@exemplo.com",
+  "senha": "senha-segura-123"
+}
+
+### 2. Entrar (devolve um token). Copie o valor de "token" para a variável abaixo.
+POST {{Api_HostAddress}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "email": "ana@exemplo.com",
+  "senha": "senha-segura-123"
+}
+
+###
+@token = COLE_O_TOKEN_AQUI
+
+### 3. Criar uma vaga com critérios
+POST {{Api_HostAddress}}/api/vagas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Desenvolvedor(a) .NET Júnior",
+  "descricao": "Atuação em APIs REST com C# e SQL Server.",
+  "criterios": [
+    { "nome": "Comunicação", "descricao": "Explica ideias com clareza.", "peso": 3 },
+    { "nome": "Conhecimento técnico", "descricao": "Domina C#, SQL e APIs REST.", "peso": 5 }
+  ]
+}
+
+### 4. Listar vagas
+GET {{Api_HostAddress}}/api/vagas
+Authorization: Bearer {{token}}
+
+### 5. Criar candidato
+POST {{Api_HostAddress}}/api/candidatos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Bruno Souza", "email": "bruno@exemplo.com" }
+
+### 6. Enviar entrevista (upload). Troque idVaga, idCandidato e o caminho do arquivo.
+POST {{Api_HostAddress}}/api/entrevistas
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="idVaga"
+
+1
+--limite
+Content-Disposition: form-data; name="idCandidato"
+
+1
+--limite
+Content-Disposition: form-data; name="arquivo"; filename="entrevista.mp3"
+Content-Type: audio/mpeg
+
+< ./entrevista.mp3
+--limite--
+
+### 7. Ver o relatório de avaliação da entrevista 1
+GET {{Api_HostAddress}}/api/entrevistas/1/avaliacao
+Authorization: Bearer {{token}}
+
+### 8. Salvar notas (idCriterio vem da vaga criada no passo 3)
+PUT {{Api_HostAddress}}/api/entrevistas/1/avaliacao
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "parecer": "Boa comunicação, precisa aprofundar em SQL.",
+  "notas": [
+    { "idCriterio": 1, "nota": 8, "justificativa": "Respostas claras e objetivas." },
+    { "idCriterio": 2, "nota": 6.5, "justificativa": "Conhece o básico de SQL." }
+  ]
+}
+
+### 9. Comparar candidatos da vaga 1
+GET {{Api_HostAddress}}/api/vagas/1/comparativo
+Authorization: Bearer {{token}}
