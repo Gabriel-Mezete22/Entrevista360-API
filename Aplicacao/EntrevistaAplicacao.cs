@@ -1,7 +1,6 @@
 using Aplicacao.Interfaces;
 using Dominio.Entidades;
 using Dominio.Enums;
-using Dominio.Excecoes;
 using Repositorio.Interfaces;
 
 namespace Aplicacao;
@@ -39,35 +38,35 @@ public class EntrevistaAplicacao : IEntrevistaAplicacao
         var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null)
         {
-            throw new RegraDeNegocioException("Vaga não encontrada.");
+            throw new InvalidOperationException("Vaga não encontrada.");
         }
 
         var candidato = await _candidatoRepositorio.ObterPorIdAsync(idCandidato);
         if (candidato is null)
         {
-            throw new RegraDeNegocioException("Candidato não encontrado.");
+            throw new InvalidOperationException("Candidato não encontrado.");
         }
 
         if (vaga.Status != StatusVaga.Aberta)
         {
-            throw new RegraDeNegocioException("Esta vaga está encerrada e não recebe novas entrevistas.");
+            throw new InvalidOperationException("Esta vaga está encerrada e não recebe novas entrevistas.");
         }
 
         if (vaga.Criterios.Count == 0)
         {
-            throw new RegraDeNegocioException("Cadastre ao menos um critério na vaga antes de enviar entrevistas.");
+            throw new InvalidOperationException("Cadastre ao menos um critério na vaga antes de enviar entrevistas.");
         }
 
         transcricao = transcricao.Trim();
 
         if (transcricao.Length == 0)
         {
-            throw new RegraDeNegocioException("A transcrição enviada está vazia.");
+            throw new InvalidOperationException("A transcrição enviada está vazia.");
         }
 
         if (transcricao.Length > TamanhoMaximoTranscricao)
         {
-            throw new RegraDeNegocioException($"A transcrição excede o limite de {TamanhoMaximoTranscricao} caracteres.");
+            throw new InvalidOperationException($"A transcrição excede o limite de {TamanhoMaximoTranscricao} caracteres.");
         }
 
         var entrevista = new Entrevista

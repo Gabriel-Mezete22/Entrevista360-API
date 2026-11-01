@@ -1,7 +1,6 @@
 using Aplicacao.Interfaces;
 using Dominio.Entidades;
 using Dominio.Enums;
-using Dominio.Excecoes;
 using Repositorio.Interfaces;
 
 namespace Aplicacao;
@@ -65,7 +64,7 @@ public class VagaAplicacao : IVagaAplicacao
 
         if (await _vagaRepositorio.PossuiEntrevistasAsync(id))
         {
-            throw new ConflitoException("Esta vaga já tem entrevistas e não pode ser excluída. Encerre a vaga para parar de usá-la.");
+            throw new InvalidOperationException("Esta vaga já tem entrevistas e não pode ser excluída. Encerre a vaga para parar de usá-la.");
         }
 
         return await _vagaRepositorio.ExcluirAsync(id);
@@ -115,7 +114,7 @@ public class VagaAplicacao : IVagaAplicacao
 
         if (await _criterioRepositorio.EstaEmUsoAsync(idCriterio))
         {
-            throw new ConflitoException("Este critério já recebeu notas em avaliações e não pode ser removido.");
+            throw new InvalidOperationException("Este critério já recebeu notas em avaliações e não pode ser removido.");
         }
 
         return await _criterioRepositorio.ExcluirAsync(idCriterio);
@@ -135,12 +134,12 @@ public class VagaAplicacao : IVagaAplicacao
         {
             if (criterio.Peso < PesoMinimo || criterio.Peso > PesoMaximo)
             {
-                throw new RegraDeNegocioException($"O peso do critério \"{criterio.Nome}\" deve estar entre {PesoMinimo} e {PesoMaximo}.");
+                throw new InvalidOperationException($"O peso do critério \"{criterio.Nome}\" deve estar entre {PesoMinimo} e {PesoMaximo}.");
             }
 
             if (!nomesVistos.Add(criterio.Nome))
             {
-                throw new RegraDeNegocioException($"O critério \"{criterio.Nome}\" aparece mais de uma vez nesta vaga.");
+                throw new InvalidOperationException($"O critério \"{criterio.Nome}\" aparece mais de uma vez nesta vaga.");
             }
         }
     }

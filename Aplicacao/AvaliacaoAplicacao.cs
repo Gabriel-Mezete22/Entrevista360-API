@@ -2,7 +2,6 @@ using Aplicacao.Interfaces;
 using Aplicacao.Modelos;
 using Dominio.Entidades;
 using Dominio.Enums;
-using Dominio.Excecoes;
 using Repositorio.Interfaces;
 
 namespace Aplicacao;
@@ -53,19 +52,19 @@ public class AvaliacaoAplicacao : IAvaliacaoAplicacao
         {
             if (!criteriosDaVaga.ContainsKey(item.IdCriterio))
             {
-                throw new RegraDeNegocioException("Há uma nota para um critério que não pertence à vaga desta entrevista.");
+                throw new InvalidOperationException("Há uma nota para um critério que não pertence à vaga desta entrevista.");
             }
 
             var nota = item.Nota!.Value;
             if (nota < NotaMinima || nota > NotaMaxima)
             {
-                throw new RegraDeNegocioException($"As notas devem estar entre {NotaMinima:0} e {NotaMaxima:0}.");
+                throw new InvalidOperationException($"As notas devem estar entre {NotaMinima:0} e {NotaMaxima:0}.");
             }
         }
 
         if (notasInformadas.GroupBy(n => n.IdCriterio).Any(g => g.Count() > 1))
         {
-            throw new RegraDeNegocioException("Cada critério pode receber apenas uma nota.");
+            throw new InvalidOperationException("Cada critério pode receber apenas uma nota.");
         }
 
         var agora = DateTime.UtcNow;

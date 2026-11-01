@@ -31,7 +31,6 @@ builder.Services.AddScoped<ICandidatoAplicacao, CandidatoAplicacao>();
 builder.Services.AddScoped<IEntrevistaAplicacao, EntrevistaAplicacao>();
 builder.Services.AddScoped<IAvaliacaoAplicacao, AvaliacaoAplicacao>();
 
-builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services.AddProblemDetails();
 
 var origensPermitidas = builder.Configuration.GetSection("Cors:Origens").Get<string[]>()

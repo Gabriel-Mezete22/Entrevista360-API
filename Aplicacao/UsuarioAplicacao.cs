@@ -1,7 +1,6 @@
 using Aplicacao.Interfaces;
 using Aplicacao.Seguranca;
 using Dominio.Entidades;
-using Dominio.Excecoes;
 using Repositorio.Interfaces;
 
 namespace Aplicacao;
@@ -23,12 +22,12 @@ public class UsuarioAplicacao : IUsuarioAplicacao
 
         if (senha.Length < TamanhoMinimoDaSenha)
         {
-            throw new RegraDeNegocioException($"A senha deve ter pelo menos {TamanhoMinimoDaSenha} caracteres.");
+            throw new InvalidOperationException($"A senha deve ter pelo menos {TamanhoMinimoDaSenha} caracteres.");
         }
 
         if (await _usuarioRepositorio.ObterPorEmailAsync(email) is not null)
         {
-            throw new ConflitoException("Já existe uma conta com este e-mail.");
+            throw new InvalidOperationException("Já existe uma conta com este e-mail.");
         }
 
         var usuario = new Usuario

@@ -1,6 +1,5 @@
 using Aplicacao.Interfaces;
 using Dominio.Entidades;
-using Dominio.Excecoes;
 using Repositorio.Interfaces;
 
 namespace Aplicacao;
@@ -50,7 +49,7 @@ public class CandidatoAplicacao : ICandidatoAplicacao
 
         if (await _candidatoRepositorio.PossuiEntrevistasAsync(id))
         {
-            throw new ConflitoException("Este candidato já tem entrevistas e não pode ser excluído.");
+            throw new InvalidOperationException("Este candidato já tem entrevistas e não pode ser excluído.");
         }
 
         return await _candidatoRepositorio.ExcluirAsync(id);
