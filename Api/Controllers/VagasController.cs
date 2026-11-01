@@ -1,13 +1,10 @@
 using Api.Controllers.Dtos;
-using Api.Extensoes;
 using Aplicacao.Interfaces;
 using Dominio.Entidades;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/vagas")]
 public class VagasController : ControllerBase
@@ -24,14 +21,14 @@ public class VagasController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<VagaResumoResponse>>> ObterTodas()
     {
-        var vagas = await _vagaAplicacao.ObterTodasAsync(User.ObterIdUsuario());
+        var vagas = await _vagaAplicacao.ObterTodasAsync();
         return Ok(vagas.Select(v => v.ParaResumo()));
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<VagaResponse>> ObterPorId(int id)
     {
-        var vaga = await _vagaAplicacao.ObterPorIdAsync(id, User.ObterIdUsuario());
+        var vaga = await _vagaAplicacao.ObterPorIdAsync(id);
         if (vaga is null)
         {
             return NotFound();
@@ -52,7 +49,7 @@ public class VagasController : ControllerBase
                 .ToList(),
         };
 
-        vaga = await _vagaAplicacao.CriarAsync(User.ObterIdUsuario(), vaga);
+        vaga = await _vagaAplicacao.CriarAsync(vaga);
 
         return CreatedAtAction(nameof(ObterPorId), new { id = vaga.Id }, vaga.ParaResponse());
     }
@@ -68,7 +65,7 @@ public class VagasController : ControllerBase
             Status = request.Status,
         };
 
-        var atualizada = await _vagaAplicacao.AtualizarAsync(User.ObterIdUsuario(), vaga);
+        var atualizada = await _vagaAplicacao.AtualizarAsync(vaga);
         if (!atualizada)
         {
             return NotFound();
@@ -80,7 +77,7 @@ public class VagasController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {
-        var excluida = await _vagaAplicacao.ExcluirAsync(id, User.ObterIdUsuario());
+        var excluida = await _vagaAplicacao.ExcluirAsync(id);
         if (!excluida)
         {
             return NotFound();
@@ -94,7 +91,7 @@ public class VagasController : ControllerBase
     {
         var criterio = new Criterio { Nome = request.Nome, Descricao = request.Descricao, Peso = request.Peso };
 
-        var criado = await _vagaAplicacao.AdicionarCriterioAsync(User.ObterIdUsuario(), idVaga, criterio);
+        var criado = await _vagaAplicacao.AdicionarCriterioAsync(idVaga, criterio);
         if (criado is null)
         {
             return NotFound();
@@ -108,7 +105,7 @@ public class VagasController : ControllerBase
     {
         var criterio = new Criterio { Id = id, Nome = request.Nome, Descricao = request.Descricao, Peso = request.Peso };
 
-        var atualizado = await _vagaAplicacao.AtualizarCriterioAsync(User.ObterIdUsuario(), idVaga, criterio);
+        var atualizado = await _vagaAplicacao.AtualizarCriterioAsync(idVaga, criterio);
         if (!atualizado)
         {
             return NotFound();
@@ -120,7 +117,7 @@ public class VagasController : ControllerBase
     [HttpDelete("{idVaga:int}/criterios/{id:int}")]
     public async Task<IActionResult> ExcluirCriterio(int idVaga, int id)
     {
-        var excluido = await _vagaAplicacao.ExcluirCriterioAsync(User.ObterIdUsuario(), idVaga, id);
+        var excluido = await _vagaAplicacao.ExcluirCriterioAsync(idVaga, id);
         if (!excluido)
         {
             return NotFound();
@@ -132,7 +129,7 @@ public class VagasController : ControllerBase
     [HttpGet("{id:int}/comparativo")]
     public async Task<ActionResult<ComparativoResponse>> ObterComparativo(int id)
     {
-        var comparativo = await _avaliacaoAplicacao.ObterComparativoAsync(id, User.ObterIdUsuario());
+        var comparativo = await _avaliacaoAplicacao.ObterComparativoAsync(id);
         if (comparativo is null)
         {
             return NotFound();

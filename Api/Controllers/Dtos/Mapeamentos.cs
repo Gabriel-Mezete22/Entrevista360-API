@@ -46,8 +46,7 @@ public static class Mapeamentos
             entrevista.IdCandidato,
             entrevista.Candidato?.Nome ?? string.Empty,
             entrevista.Status,
-            entrevista.NomeArquivoOriginal,
-            entrevista.TamanhoBytes,
+            entrevista.Transcricao,
             entrevista.DataEnvio,
             entrevista.Avaliacao?.NotaGeral);
     }

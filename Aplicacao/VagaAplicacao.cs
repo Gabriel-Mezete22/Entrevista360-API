@@ -20,20 +20,19 @@ public class VagaAplicacao : IVagaAplicacao
         _criterioRepositorio = criterioRepositorio;
     }
 
-    public async Task<IEnumerable<Vaga>> ObterTodasAsync(int idUsuario)
+    public async Task<IEnumerable<Vaga>> ObterTodasAsync()
     {
-        return await _vagaRepositorio.ObterTodasAsync(idUsuario);
+        return await _vagaRepositorio.ObterTodasAsync();
     }
 
-    public async Task<Vaga?> ObterPorIdAsync(int id, int idUsuario)
+    public async Task<Vaga?> ObterPorIdAsync(int id)
     {
-        return await _vagaRepositorio.ObterPorIdAsync(id, idUsuario);
+        return await _vagaRepositorio.ObterPorIdAsync(id);
     }
 
-    public async Task<Vaga> CriarAsync(int idUsuario, Vaga vaga)
+    public async Task<Vaga> CriarAsync(Vaga vaga)
     {
         vaga.Id = 0;
-        vaga.IdUsuario = idUsuario;
         vaga.Status = StatusVaga.Aberta;
         vaga.CriadaEm = DateTime.UtcNow;
         vaga.Titulo = vaga.Titulo.Trim();
@@ -48,18 +47,17 @@ public class VagaAplicacao : IVagaAplicacao
         return await _vagaRepositorio.CriarAsync(vaga);
     }
 
-    public async Task<bool> AtualizarAsync(int idUsuario, Vaga vaga)
+    public async Task<bool> AtualizarAsync(Vaga vaga)
     {
-        vaga.IdUsuario = idUsuario;
         vaga.Titulo = vaga.Titulo.Trim();
         vaga.Descricao = vaga.Descricao.Trim();
 
         return await _vagaRepositorio.AtualizarAsync(vaga);
     }
 
-    public async Task<bool> ExcluirAsync(int id, int idUsuario)
+    public async Task<bool> ExcluirAsync(int id)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(id, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(id);
         if (vaga is null)
         {
             return false;
@@ -73,9 +71,9 @@ public class VagaAplicacao : IVagaAplicacao
         return await _vagaRepositorio.ExcluirAsync(id);
     }
 
-    public async Task<Criterio?> AdicionarCriterioAsync(int idUsuario, int idVaga, Criterio criterio)
+    public async Task<Criterio?> AdicionarCriterioAsync(int idVaga, Criterio criterio)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null)
         {
             return null;
@@ -90,9 +88,9 @@ public class VagaAplicacao : IVagaAplicacao
         return await _criterioRepositorio.CriarAsync(criterio);
     }
 
-    public async Task<bool> AtualizarCriterioAsync(int idUsuario, int idVaga, Criterio criterio)
+    public async Task<bool> AtualizarCriterioAsync(int idVaga, Criterio criterio)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null || !vaga.Criterios.Any(c => c.Id == criterio.Id))
         {
             return false;
@@ -107,9 +105,9 @@ public class VagaAplicacao : IVagaAplicacao
         return await _criterioRepositorio.AtualizarAsync(criterio);
     }
 
-    public async Task<bool> ExcluirCriterioAsync(int idUsuario, int idVaga, int idCriterio)
+    public async Task<bool> ExcluirCriterioAsync(int idVaga, int idCriterio)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null || !vaga.Criterios.Any(c => c.Id == idCriterio))
         {
             return false;

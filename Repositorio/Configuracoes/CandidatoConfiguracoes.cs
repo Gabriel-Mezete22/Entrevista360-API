@@ -18,12 +18,5 @@ public class CandidatoConfiguracoes : IEntityTypeConfiguration<Candidato>
 
         builder.Property(c => c.Email)
             .HasMaxLength(200);
-
-        builder.HasIndex(c => c.IdUsuario);
-
-        builder.HasOne(c => c.Usuario)
-            .WithMany()
-            .HasForeignKey(c => c.IdUsuario)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 }

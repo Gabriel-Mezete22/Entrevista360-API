@@ -12,17 +12,8 @@ public class EntrevistaConfiguracoes : IEntityTypeConfiguration<Entrevista>
 
         builder.HasKey(e => e.Id);
 
-        builder.Property(e => e.NomeArquivoOriginal)
-            .IsRequired()
-            .HasMaxLength(255);
-
-        builder.Property(e => e.CaminhoArquivo)
-            .IsRequired()
-            .HasMaxLength(300);
-
-        builder.Property(e => e.TipoConteudo)
-            .IsRequired()
-            .HasMaxLength(100);
+        builder.Property(e => e.Transcricao)
+            .IsRequired();
 
         builder.Property(e => e.Status)
             .HasConversion<string>()

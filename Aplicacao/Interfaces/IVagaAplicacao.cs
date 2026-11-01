@@ -4,16 +4,16 @@ namespace Aplicacao.Interfaces;
 
 public interface IVagaAplicacao
 {
-    Task<IEnumerable<Vaga>> ObterTodasAsync(int idUsuario);
-    Task<Vaga?> ObterPorIdAsync(int id, int idUsuario);
+    Task<IEnumerable<Vaga>> ObterTodasAsync();
+    Task<Vaga?> ObterPorIdAsync(int id);
 
-    Task<Vaga> CriarAsync(int idUsuario, Vaga vaga);
+    Task<Vaga> CriarAsync(Vaga vaga);
 
-    Task<bool> AtualizarAsync(int idUsuario, Vaga vaga);
+    Task<bool> AtualizarAsync(Vaga vaga);
 
-    Task<bool> ExcluirAsync(int id, int idUsuario);
+    Task<bool> ExcluirAsync(int id);
 
-    Task<Criterio?> AdicionarCriterioAsync(int idUsuario, int idVaga, Criterio criterio);
-    Task<bool> AtualizarCriterioAsync(int idUsuario, int idVaga, Criterio criterio);
-    Task<bool> ExcluirCriterioAsync(int idUsuario, int idVaga, int idCriterio);
+    Task<Criterio?> AdicionarCriterioAsync(int idVaga, Criterio criterio);
+    Task<bool> AtualizarCriterioAsync(int idVaga, Criterio criterio);
+    Task<bool> ExcluirCriterioAsync(int idVaga, int idCriterio);
 }

@@ -14,37 +14,35 @@ public class CandidatoAplicacao : ICandidatoAplicacao
         _candidatoRepositorio = candidatoRepositorio;
     }
 
-    public async Task<IEnumerable<Candidato>> ObterTodosAsync(int idUsuario)
+    public async Task<IEnumerable<Candidato>> ObterTodosAsync()
     {
-        return await _candidatoRepositorio.ObterTodosAsync(idUsuario);
+        return await _candidatoRepositorio.ObterTodosAsync();
     }
 
-    public async Task<Candidato?> ObterPorIdAsync(int id, int idUsuario)
+    public async Task<Candidato?> ObterPorIdAsync(int id)
     {
-        return await _candidatoRepositorio.ObterPorIdAsync(id, idUsuario);
+        return await _candidatoRepositorio.ObterPorIdAsync(id);
     }
 
-    public async Task<Candidato> CriarAsync(int idUsuario, Candidato candidato)
+    public async Task<Candidato> CriarAsync(Candidato candidato)
     {
         candidato.Id = 0;
-        candidato.IdUsuario = idUsuario;
         candidato.CriadoEm = DateTime.UtcNow;
         Normalizar(candidato);
 
         return await _candidatoRepositorio.CriarAsync(candidato);
     }
 
-    public async Task<bool> AtualizarAsync(int idUsuario, Candidato candidato)
+    public async Task<bool> AtualizarAsync(Candidato candidato)
     {
-        candidato.IdUsuario = idUsuario;
         Normalizar(candidato);
 
         return await _candidatoRepositorio.AtualizarAsync(candidato);
     }
 
-    public async Task<bool> ExcluirAsync(int id, int idUsuario)
+    public async Task<bool> ExcluirAsync(int id)
     {
-        var candidato = await _candidatoRepositorio.ObterPorIdAsync(id, idUsuario);
+        var candidato = await _candidatoRepositorio.ObterPorIdAsync(id);
         if (candidato is null)
         {
             return false;

@@ -11,30 +11,29 @@ public class VagaRepositorio : BaseRepositorio<Vaga>, IVagaRepositorio
     {
     }
 
-    public async Task<IEnumerable<Vaga>> ObterTodasAsync(int idUsuario)
+    public async Task<IEnumerable<Vaga>> ObterTodasAsync()
     {
         return await _contexto.Vagas
             .AsNoTracking()
             .Include(v => v.Criterios)
             .Include(v => v.Entrevistas)
-            .Where(v => v.IdUsuario == idUsuario)
             .OrderByDescending(v => v.CriadaEm)
             .AsSplitQuery()
             .ToListAsync();
     }
 
-    public async Task<Vaga?> ObterPorIdAsync(int id, int idUsuario)
+    public async Task<Vaga?> ObterPorIdAsync(int id)
     {
         return await _contexto.Vagas
             .AsNoTracking()
             .Include(v => v.Criterios)
-            .FirstOrDefaultAsync(v => v.Id == id && v.IdUsuario == idUsuario);
+            .FirstOrDefaultAsync(v => v.Id == id);
     }
 
     public async Task<bool> AtualizarAsync(Vaga vaga)
     {
         var vagaExistente = await _contexto.Vagas
-            .FirstOrDefaultAsync(v => v.Id == vaga.Id && v.IdUsuario == vaga.IdUsuario);
+            .FirstOrDefaultAsync(v => v.Id == vaga.Id);
         if (vagaExistente is null)
         {
             return false;

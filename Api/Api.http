@@ -3,7 +3,7 @@
 
 @Api_HostAddress = http://localhost:5124
 
-### 1. Criar conta (devolve um token)
+### 1. Criar conta
 POST {{Api_HostAddress}}/api/autenticacao/registrar
 Content-Type: application/json
 
@@ -13,7 +13,7 @@ Content-Type: application/json
   "senha": "senha-segura-123"
 }
 
-### 2. Entrar (devolve um token). Copie o valor de "token" para a variável abaixo.
+### 2. Entrar
 POST {{Api_HostAddress}}/api/autenticacao/login
 Content-Type: application/json
 
@@ -22,12 +22,8 @@ Content-Type: application/json
   "senha": "senha-segura-123"
 }
 
-###
-@token = COLE_O_TOKEN_AQUI
-
 ### 3. Criar uma vaga com critérios
 POST {{Api_HostAddress}}/api/vagas
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -41,18 +37,15 @@ Content-Type: application/json
 
 ### 4. Listar vagas
 GET {{Api_HostAddress}}/api/vagas
-Authorization: Bearer {{token}}
 
 ### 5. Criar candidato
 POST {{Api_HostAddress}}/api/candidatos
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "nome": "Bruno Souza", "email": "bruno@exemplo.com" }
 
 ### 6. Enviar entrevista (upload). Troque idVaga, idCandidato e o caminho do arquivo.
 POST {{Api_HostAddress}}/api/entrevistas
-Authorization: Bearer {{token}}
 Content-Type: multipart/form-data; boundary=limite
 
 --limite
@@ -72,11 +65,9 @@ Content-Type: audio/mpeg
 
 ### 7. Ver o relatório de avaliação da entrevista 1
 GET {{Api_HostAddress}}/api/entrevistas/1/avaliacao
-Authorization: Bearer {{token}}
 
 ### 8. Salvar notas (idCriterio vem da vaga criada no passo 3)
 PUT {{Api_HostAddress}}/api/entrevistas/1/avaliacao
-Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -89,4 +80,3 @@ Content-Type: application/json
 
 ### 9. Comparar candidatos da vaga 1
 GET {{Api_HostAddress}}/api/vagas/1/comparativo
-Authorization: Bearer {{token}}

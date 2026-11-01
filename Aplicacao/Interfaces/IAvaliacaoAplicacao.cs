@@ -4,9 +4,9 @@ namespace Aplicacao.Interfaces;
 
 public interface IAvaliacaoAplicacao
 {
-    Task<RelatorioAvaliacao?> ObterRelatorioAsync(int idEntrevista, int idUsuario);
+    Task<RelatorioAvaliacao?> ObterRelatorioAsync(int idEntrevista);
 
-    Task<RelatorioAvaliacao?> SalvarAsync(int idUsuario, int idEntrevista, string? parecer, IEnumerable<NotaCriterioEntrada> notas);
+    Task<RelatorioAvaliacao?> SalvarAsync(int idEntrevista, string? parecer, IEnumerable<NotaCriterioEntrada> notas);
 
-    Task<ComparativoVaga?> ObterComparativoAsync(int idVaga, int idUsuario);
+    Task<ComparativoVaga?> ObterComparativoAsync(int idVaga);
 }

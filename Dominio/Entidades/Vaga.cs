@@ -6,9 +6,6 @@ public class Vaga
 {
     public int Id { get; set; }
 
-    public int IdUsuario { get; set; }
-    public Usuario? Usuario { get; set; }
-
     public string Titulo { get; set; } = string.Empty;
 
     public string Descricao { get; set; } = string.Empty;

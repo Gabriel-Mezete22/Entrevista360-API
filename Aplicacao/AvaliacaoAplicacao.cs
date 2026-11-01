@@ -26,9 +26,9 @@ public class AvaliacaoAplicacao : IAvaliacaoAplicacao
         _vagaRepositorio = vagaRepositorio;
     }
 
-    public async Task<RelatorioAvaliacao?> ObterRelatorioAsync(int idEntrevista, int idUsuario)
+    public async Task<RelatorioAvaliacao?> ObterRelatorioAsync(int idEntrevista)
     {
-        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(idEntrevista, idUsuario);
+        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(idEntrevista);
         if (entrevista is null)
         {
             return null;
@@ -37,10 +37,9 @@ public class AvaliacaoAplicacao : IAvaliacaoAplicacao
         return MontarRelatorio(entrevista);
     }
 
-    public async Task<RelatorioAvaliacao?> SalvarAsync(
-        int idUsuario, int idEntrevista, string? parecer, IEnumerable<NotaCriterioEntrada> notas)
+    public async Task<RelatorioAvaliacao?> SalvarAsync(int idEntrevista, string? parecer, IEnumerable<NotaCriterioEntrada> notas)
     {
-        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(idEntrevista, idUsuario);
+        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(idEntrevista);
         if (entrevista is null)
         {
             return null;
@@ -90,19 +89,19 @@ public class AvaliacaoAplicacao : IAvaliacaoAplicacao
 
         await _avaliacaoRepositorio.SalvarAsync(avaliacao, novoStatus);
 
-        return await ObterRelatorioAsync(idEntrevista, idUsuario);
+        return await ObterRelatorioAsync(idEntrevista);
     }
 
-    public async Task<ComparativoVaga?> ObterComparativoAsync(int idVaga, int idUsuario)
+    public async Task<ComparativoVaga?> ObterComparativoAsync(int idVaga)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null)
         {
             return null;
         }
 
         var criterios = vaga.Criterios.OrderBy(c => c.Id).ToList();
-        var entrevistas = await _entrevistaRepositorio.ObterTodasAsync(idUsuario, idVaga);
+        var entrevistas = await _entrevistaRepositorio.ObterTodasAsync(idVaga);
 
         var linhas = entrevistas
             .Select(entrevista =>

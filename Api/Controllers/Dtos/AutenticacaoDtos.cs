@@ -21,4 +21,4 @@ public record RegistrarRequest(
     [MaxLength(100, ErrorMessage = "A senha pode ter no máximo 100 caracteres.")]
     string Senha);
 
-public record LoginResponse(string Token, string Nome, string Email);
+public record LoginResponse(string Nome, string Email);

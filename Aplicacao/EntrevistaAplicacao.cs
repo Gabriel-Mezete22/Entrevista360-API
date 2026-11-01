@@ -1,5 +1,4 @@
 using Aplicacao.Interfaces;
-using Aplicacao.Modelos;
 using Dominio.Entidades;
 using Dominio.Enums;
 using Dominio.Excecoes;
@@ -9,56 +8,41 @@ namespace Aplicacao;
 
 public class EntrevistaAplicacao : IEntrevistaAplicacao
 {
-    public const long TamanhoMaximoBytes = 500L * 1024 * 1024;
-
-    private static readonly Dictionary<string, string> TiposPermitidos = new(StringComparer.OrdinalIgnoreCase)
-    {
-        { ".mp3", "audio/mpeg" },
-        { ".wav", "audio/wav" },
-        { ".m4a", "audio/mp4" },
-        { ".ogg", "audio/ogg" },
-        { ".mp4", "video/mp4" },
-        { ".webm", "video/webm" },
-        { ".mov", "video/quicktime" },
-        { ".mkv", "video/x-matroska" },
-    };
+    public const int TamanhoMaximoTranscricao = 200_000;
 
     private readonly IEntrevistaRepositorio _entrevistaRepositorio;
     private readonly IVagaRepositorio _vagaRepositorio;
     private readonly ICandidatoRepositorio _candidatoRepositorio;
-    private readonly IArmazenamentoArquivos _armazenamento;
 
     public EntrevistaAplicacao(
         IEntrevistaRepositorio entrevistaRepositorio,
         IVagaRepositorio vagaRepositorio,
-        ICandidatoRepositorio candidatoRepositorio,
-        IArmazenamentoArquivos armazenamento)
+        ICandidatoRepositorio candidatoRepositorio)
     {
         _entrevistaRepositorio = entrevistaRepositorio;
         _vagaRepositorio = vagaRepositorio;
         _candidatoRepositorio = candidatoRepositorio;
-        _armazenamento = armazenamento;
     }
 
-    public async Task<IEnumerable<Entrevista>> ObterTodasAsync(int idUsuario, int? idVaga)
+    public async Task<IEnumerable<Entrevista>> ObterTodasAsync(int? idVaga)
     {
-        return await _entrevistaRepositorio.ObterTodasAsync(idUsuario, idVaga);
+        return await _entrevistaRepositorio.ObterTodasAsync(idVaga);
     }
 
-    public async Task<Entrevista?> ObterPorIdAsync(int id, int idUsuario)
+    public async Task<Entrevista?> ObterPorIdAsync(int id)
     {
-        return await _entrevistaRepositorio.ObterPorIdAsync(id, idUsuario);
+        return await _entrevistaRepositorio.ObterPorIdAsync(id);
     }
 
-    public async Task<Entrevista> EnviarAsync(int idUsuario, int idVaga, int idCandidato, ArquivoEntrada arquivo)
+    public async Task<Entrevista> EnviarAsync(int idVaga, int idCandidato, string transcricao)
     {
-        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga, idUsuario);
+        var vaga = await _vagaRepositorio.ObterPorIdAsync(idVaga);
         if (vaga is null)
         {
             throw new RegraDeNegocioException("Vaga não encontrada.");
         }
 
-        var candidato = await _candidatoRepositorio.ObterPorIdAsync(idCandidato, idUsuario);
+        var candidato = await _candidatoRepositorio.ObterPorIdAsync(idCandidato);
         if (candidato is null)
         {
             throw new RegraDeNegocioException("Candidato não encontrado.");
@@ -74,82 +58,40 @@ public class EntrevistaAplicacao : IEntrevistaAplicacao
             throw new RegraDeNegocioException("Cadastre ao menos um critério na vaga antes de enviar entrevistas.");
         }
 
-        var extensao = Path.GetExtension(arquivo.NomeOriginal);
-        if (!TiposPermitidos.TryGetValue(extensao, out var tipoConteudo))
+        transcricao = transcricao.Trim();
+
+        if (transcricao.Length == 0)
         {
-            throw new RegraDeNegocioException($"Formato não suportado. Envie um destes: {string.Join(", ", TiposPermitidos.Keys)}.");
+            throw new RegraDeNegocioException("A transcrição enviada está vazia.");
         }
 
-        if (arquivo.Tamanho <= 0)
+        if (transcricao.Length > TamanhoMaximoTranscricao)
         {
-            throw new RegraDeNegocioException("O arquivo enviado está vazio.");
+            throw new RegraDeNegocioException($"A transcrição excede o limite de {TamanhoMaximoTranscricao} caracteres.");
         }
-
-        if (arquivo.Tamanho > TamanhoMaximoBytes)
-        {
-            throw new RegraDeNegocioException($"O arquivo excede o limite de {TamanhoMaximoBytes / (1024 * 1024)} MB.");
-        }
-
-        var nomeGuardado = await _armazenamento.SalvarAsync(arquivo.Conteudo, extensao.ToLowerInvariant());
 
         var entrevista = new Entrevista
         {
             IdVaga = idVaga,
             IdCandidato = idCandidato,
-            NomeArquivoOriginal = Path.GetFileName(arquivo.NomeOriginal),
-            CaminhoArquivo = nomeGuardado,
-            TipoConteudo = tipoConteudo,
-            TamanhoBytes = arquivo.Tamanho,
+            Transcricao = transcricao,
             Status = StatusEntrevista.Enviada,
             DataEnvio = DateTime.UtcNow,
         };
 
-        try
-        {
-            entrevista = await _entrevistaRepositorio.CriarAsync(entrevista);
-        }
-        catch
-        {
-            await _armazenamento.ExcluirAsync(nomeGuardado);
-            throw;
-        }
+        entrevista = await _entrevistaRepositorio.CriarAsync(entrevista);
 
-        return (await _entrevistaRepositorio.ObterPorIdAsync(entrevista.Id, idUsuario))!;
+        return (await _entrevistaRepositorio.ObterPorIdAsync(entrevista.Id))!;
     }
 
-    public async Task<bool> ExcluirAsync(int id, int idUsuario)
+    public async Task<bool> ExcluirAsync(int id)
     {
-        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(id, idUsuario);
+        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(id);
         if (entrevista is null)
         {
             return false;
         }
 
-        var excluida = await _entrevistaRepositorio.ExcluirAsync(id);
-        if (excluida)
-        {
-            await _armazenamento.ExcluirAsync(entrevista.CaminhoArquivo);
-        }
-
-        return excluida;
-    }
-
-    public async Task<ArquivoSaida?> ObterArquivoAsync(int id, int idUsuario)
-    {
-        var entrevista = await _entrevistaRepositorio.ObterPorIdAsync(id, idUsuario);
-        if (entrevista is null)
-        {
-            return null;
-        }
-
-        try
-        {
-            var conteudo = _armazenamento.Abrir(entrevista.CaminhoArquivo);
-            return new ArquivoSaida(conteudo, entrevista.TipoConteudo, entrevista.NomeArquivoOriginal);
-        }
-        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return null;
-        }
+        return await _entrevistaRepositorio.ExcluirAsync(id);
     }
 }

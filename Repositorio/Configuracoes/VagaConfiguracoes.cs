@@ -25,13 +25,6 @@ public class VagaConfiguracoes : IEntityTypeConfiguration<Vaga>
             .HasMaxLength(20)
             .IsRequired();
 
-        builder.HasIndex(v => v.IdUsuario);
-
-        builder.HasOne(v => v.Usuario)
-            .WithMany()
-            .HasForeignKey(v => v.IdUsuario)
-            .OnDelete(DeleteBehavior.Restrict);
-
         builder.HasMany(v => v.Criterios)
             .WithOne(c => c.Vaga)
             .HasForeignKey(c => c.IdVaga)

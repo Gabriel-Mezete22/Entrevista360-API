@@ -1,11 +1,7 @@
-using System.Text;
 using System.Text.Json.Serialization;
-using Api.Servicos;
 using Aplicacao;
 using Aplicacao.Interfaces;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Repositorio;
 using Repositorio.Contexto;
 using Repositorio.Interfaces;
@@ -35,10 +31,6 @@ builder.Services.AddScoped<ICandidatoAplicacao, CandidatoAplicacao>();
 builder.Services.AddScoped<IEntrevistaAplicacao, EntrevistaAplicacao>();
 builder.Services.AddScoped<IAvaliacaoAplicacao, AvaliacaoAplicacao>();
 
-builder.Services.AddSingleton<IArmazenamentoArquivos, ArmazenamentoLocalServico>();
-
-builder.Services.AddScoped<ITokenServico, TokenServico>();
-
 builder.Services.AddExceptionHandler<TratadorDeExcecoes>();
 builder.Services.AddProblemDetails();
 
@@ -55,33 +47,6 @@ builder.Services.AddCors(opcoes =>
     });
 });
 
-var chaveJwt = builder.Configuration["Jwt:Chave"];
-if (string.IsNullOrWhiteSpace(chaveJwt) || chaveJwt.Length < 32)
-{
-    throw new InvalidOperationException("Configure 'Jwt:Chave' com pelo menos 32 caracteres.");
-}
-
-builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(opcoes =>
-    {
-        opcoes.MapInboundClaims = false;
-
-        opcoes.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["Jwt:Emissor"],
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audiencia"],
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(chaveJwt)),
-        };
-    });
-
-builder.Services.AddAuthorization();
-
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -95,9 +60,6 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors();
-
-app.UseAuthentication();
-app.UseAuthorization();
 
 app.MapControllers();
 

@@ -12,13 +12,7 @@ public class Entrevista
     public int IdCandidato { get; set; }
     public Candidato? Candidato { get; set; }
 
-    public string NomeArquivoOriginal { get; set; } = string.Empty;
-
-    public string CaminhoArquivo { get; set; } = string.Empty;
-
-    public string TipoConteudo { get; set; } = string.Empty;
-
-    public long TamanhoBytes { get; set; }
+    public string Transcricao { get; set; } = string.Empty;
 
     public StatusEntrevista Status { get; set; } = StatusEntrevista.Enviada;
 

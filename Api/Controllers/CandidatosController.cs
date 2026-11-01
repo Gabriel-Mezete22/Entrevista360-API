@@ -1,13 +1,10 @@
 using Api.Controllers.Dtos;
-using Api.Extensoes;
 using Aplicacao.Interfaces;
 using Dominio.Entidades;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Controllers;
 
-[Authorize]
 [ApiController]
 [Route("api/candidatos")]
 public class CandidatosController : ControllerBase
@@ -22,14 +19,14 @@ public class CandidatosController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CandidatoResponse>>> ObterTodos()
     {
-        var candidatos = await _candidatoAplicacao.ObterTodosAsync(User.ObterIdUsuario());
+        var candidatos = await _candidatoAplicacao.ObterTodosAsync();
         return Ok(candidatos.Select(c => c.ParaResponse()));
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CandidatoResponse>> ObterPorId(int id)
     {
-        var candidato = await _candidatoAplicacao.ObterPorIdAsync(id, User.ObterIdUsuario());
+        var candidato = await _candidatoAplicacao.ObterPorIdAsync(id);
         if (candidato is null)
         {
             return NotFound();
@@ -43,7 +40,7 @@ public class CandidatosController : ControllerBase
     {
         var candidato = new Candidato { Nome = request.Nome, Email = request.Email };
 
-        candidato = await _candidatoAplicacao.CriarAsync(User.ObterIdUsuario(), candidato);
+        candidato = await _candidatoAplicacao.CriarAsync(candidato);
 
         return CreatedAtAction(nameof(ObterPorId), new { id = candidato.Id }, candidato.ParaResponse());
     }
@@ -53,7 +50,7 @@ public class CandidatosController : ControllerBase
     {
         var candidato = new Candidato { Id = id, Nome = request.Nome, Email = request.Email };
 
-        var atualizado = await _candidatoAplicacao.AtualizarAsync(User.ObterIdUsuario(), candidato);
+        var atualizado = await _candidatoAplicacao.AtualizarAsync(candidato);
         if (!atualizado)
         {
             return NotFound();
@@ -65,7 +62,7 @@ public class CandidatosController : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {
-        var excluido = await _candidatoAplicacao.ExcluirAsync(id, User.ObterIdUsuario());
+        var excluido = await _candidatoAplicacao.ExcluirAsync(id);
         if (!excluido)
         {
             return NotFound();

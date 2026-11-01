@@ -11,16 +11,15 @@ public class EntrevistaRepositorio : BaseRepositorio<Entrevista>, IEntrevistaRep
     {
     }
 
-    public async Task<IEnumerable<Entrevista>> ObterTodasAsync(int idUsuario, int? idVaga)
+    public async Task<IEnumerable<Entrevista>> ObterTodasAsync(int? idVaga)
     {
-        var consulta = _contexto.Entrevistas
+        IQueryable<Entrevista> consulta = _contexto.Entrevistas
             .AsNoTracking()
             .Include(e => e.Vaga)
             .Include(e => e.Candidato)
             .Include(e => e.Avaliacao)
                 .ThenInclude(a => a!.Criterios)
-                    .ThenInclude(ac => ac.Criterio)
-            .Where(e => e.Vaga!.IdUsuario == idUsuario);
+                    .ThenInclude(ac => ac.Criterio);
 
         if (idVaga is not null)
         {
@@ -32,7 +31,7 @@ public class EntrevistaRepositorio : BaseRepositorio<Entrevista>, IEntrevistaRep
             .ToListAsync();
     }
 
-    public async Task<Entrevista?> ObterPorIdAsync(int id, int idUsuario)
+    public async Task<Entrevista?> ObterPorIdAsync(int id)
     {
         return await _contexto.Entrevistas
             .AsNoTracking()
@@ -43,6 +42,6 @@ public class EntrevistaRepositorio : BaseRepositorio<Entrevista>, IEntrevistaRep
                 .ThenInclude(a => a!.Criterios)
                     .ThenInclude(ac => ac.Criterio)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(e => e.Id == id && e.Vaga!.IdUsuario == idUsuario);
+            .FirstOrDefaultAsync(e => e.Id == id);
     }
 }
