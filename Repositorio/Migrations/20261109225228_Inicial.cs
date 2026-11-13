@@ -6,11 +6,26 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Repositorio.Migrations
 {
     /// <inheritdoc />
-    public partial class Geral : Migration
+    public partial class Inicial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "Candidatos",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nome = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    CriadoEm = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Candidatos", x => x.Id);
+                });
+
             migrationBuilder.CreateTable(
                 name: "Usuarios",
                 columns: table => new
@@ -27,34 +42,11 @@ namespace Repositorio.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Candidatos",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    IdUsuario = table.Column<int>(type: "int", nullable: false),
-                    Nome = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    CriadoEm = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Candidatos", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Candidatos_Usuarios_IdUsuario",
-                        column: x => x.IdUsuario,
-                        principalTable: "Usuarios",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Vagas",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    IdUsuario = table.Column<int>(type: "int", nullable: false),
                     Titulo = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Descricao = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
@@ -63,12 +55,6 @@ namespace Repositorio.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Vagas", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Vagas_Usuarios_IdUsuario",
-                        column: x => x.IdUsuario,
-                        principalTable: "Usuarios",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -102,10 +88,7 @@ namespace Repositorio.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     IdVaga = table.Column<int>(type: "int", nullable: false),
                     IdCandidato = table.Column<int>(type: "int", nullable: false),
-                    NomeArquivoOriginal = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    CaminhoArquivo = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
-                    TipoConteudo = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    TamanhoBytes = table.Column<long>(type: "bigint", nullable: false),
+                    Transcricao = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     DataEnvio = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -195,11 +178,6 @@ namespace Repositorio.Migrations
                 column: "IdCriterio");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Candidatos_IdUsuario",
-                table: "Candidatos",
-                column: "IdUsuario");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Criterios_IdVaga",
                 table: "Criterios",
                 column: "IdVaga");
@@ -219,11 +197,6 @@ namespace Repositorio.Migrations
                 table: "Usuarios",
                 column: "Email",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Vagas_IdUsuario",
-                table: "Vagas",
-                column: "IdUsuario");
         }
 
         /// <inheritdoc />
@@ -231,6 +204,9 @@ namespace Repositorio.Migrations
         {
             migrationBuilder.DropTable(
                 name: "AvaliacoesCriterio");
+
+            migrationBuilder.DropTable(
+                name: "Usuarios");
 
             migrationBuilder.DropTable(
                 name: "Avaliacoes");
@@ -246,9 +222,6 @@ namespace Repositorio.Migrations
 
             migrationBuilder.DropTable(
                 name: "Vagas");
-
-            migrationBuilder.DropTable(
-                name: "Usuarios");
         }
     }
 }

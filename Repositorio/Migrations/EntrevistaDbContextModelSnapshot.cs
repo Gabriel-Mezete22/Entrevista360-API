@@ -101,17 +101,12 @@ namespace Repositorio.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdUsuario");
 
                     b.ToTable("Candidatos", (string)null);
                 });
@@ -157,11 +152,6 @@ namespace Repositorio.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CaminhoArquivo")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
                     b.Property<DateTime>("DataEnvio")
                         .HasColumnType("datetime2");
 
@@ -171,23 +161,14 @@ namespace Repositorio.Migrations
                     b.Property<int>("IdVaga")
                         .HasColumnType("int");
 
-                    b.Property<string>("NomeArquivoOriginal")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<long>("TamanhoBytes")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("TipoConteudo")
+                    b.Property<string>("Transcricao")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -196,6 +177,81 @@ namespace Repositorio.Migrations
                     b.HasIndex("IdVaga");
 
                     b.ToTable("Entrevistas", (string)null);
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.SugestaoAvaliacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CriadaEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdEntrevista")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Modelo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Parecer")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("TokensEntrada")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TokensSaida")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdEntrevista", "CriadaEm");
+
+                    b.ToTable("SugestoesAvaliacao", (string)null);
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.SugestaoCriterio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Evidencia")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("IdCriterio")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdSugestaoAvaliacao")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Justificativa")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal>("Nota")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("decimal(4,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCriterio");
+
+                    b.HasIndex("IdSugestaoAvaliacao", "IdCriterio")
+                        .IsUnique();
+
+                    b.ToTable("SugestoesCriterio", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SugestoesCriterio_Nota", "[Nota] BETWEEN 0 AND 10");
+                        });
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Usuario", b =>
@@ -245,9 +301,6 @@ namespace Repositorio.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -259,8 +312,6 @@ namespace Repositorio.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdUsuario");
 
                     b.ToTable("Vagas", (string)null);
                 });
@@ -295,17 +346,6 @@ namespace Repositorio.Migrations
                     b.Navigation("Criterio");
                 });
 
-            modelBuilder.Entity("Dominio.Entidades.Candidato", b =>
-                {
-                    b.HasOne("Dominio.Entidades.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("Dominio.Entidades.Criterio", b =>
                 {
                     b.HasOne("Dominio.Entidades.Vaga", "Vaga")
@@ -336,15 +376,34 @@ namespace Repositorio.Migrations
                     b.Navigation("Vaga");
                 });
 
-            modelBuilder.Entity("Dominio.Entidades.Vaga", b =>
+            modelBuilder.Entity("Dominio.Entidades.SugestaoAvaliacao", b =>
                 {
-                    b.HasOne("Dominio.Entidades.Usuario", "Usuario")
+                    b.HasOne("Dominio.Entidades.Entrevista", "Entrevista")
                         .WithMany()
-                        .HasForeignKey("IdUsuario")
+                        .HasForeignKey("IdEntrevista")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Entrevista");
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.SugestaoCriterio", b =>
+                {
+                    b.HasOne("Dominio.Entidades.Criterio", "Criterio")
+                        .WithMany()
+                        .HasForeignKey("IdCriterio")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Usuario");
+                    b.HasOne("Dominio.Entidades.SugestaoAvaliacao", "SugestaoAvaliacao")
+                        .WithMany("Criterios")
+                        .HasForeignKey("IdSugestaoAvaliacao")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Criterio");
+
+                    b.Navigation("SugestaoAvaliacao");
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Avaliacao", b =>
@@ -355,6 +414,11 @@ namespace Repositorio.Migrations
             modelBuilder.Entity("Dominio.Entidades.Entrevista", b =>
                 {
                     b.Navigation("Avaliacao");
+                });
+
+            modelBuilder.Entity("Dominio.Entidades.SugestaoAvaliacao", b =>
+                {
+                    b.Navigation("Criterios");
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Vaga", b =>

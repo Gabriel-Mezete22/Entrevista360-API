@@ -17,6 +17,8 @@ public class EntrevistaDbContext : DbContext
     public DbSet<Entrevista> Entrevistas => Set<Entrevista>();
     public DbSet<Avaliacao> Avaliacoes => Set<Avaliacao>();
     public DbSet<AvaliacaoCriterio> AvaliacoesCriterio => Set<AvaliacaoCriterio>();
+    public DbSet<SugestaoAvaliacao> SugestoesAvaliacao => Set<SugestaoAvaliacao>();
+    public DbSet<SugestaoCriterio> SugestoesCriterio => Set<SugestaoCriterio>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +29,8 @@ public class EntrevistaDbContext : DbContext
         modelBuilder.ApplyConfiguration(new EntrevistaConfiguracoes());
         modelBuilder.ApplyConfiguration(new AvaliacaoConfiguracoes());
         modelBuilder.ApplyConfiguration(new AvaliacaoCriterioConfiguracoes());
+        modelBuilder.ApplyConfiguration(new SugestaoAvaliacaoConfiguracoes());
+        modelBuilder.ApplyConfiguration(new SugestaoCriterioConfiguracoes());
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

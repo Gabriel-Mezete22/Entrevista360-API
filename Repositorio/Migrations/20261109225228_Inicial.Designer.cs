@@ -12,8 +12,8 @@ using Repositorio.Contexto;
 namespace Repositorio.Migrations
 {
     [DbContext(typeof(EntrevistaDbContext))]
-    [Migration("20261024205359_Geral")]
-    partial class Geral
+    [Migration("20261109225228_Inicial")]
+    partial class Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -104,17 +104,12 @@ namespace Repositorio.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdUsuario");
 
                     b.ToTable("Candidatos", (string)null);
                 });
@@ -160,11 +155,6 @@ namespace Repositorio.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CaminhoArquivo")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
                     b.Property<DateTime>("DataEnvio")
                         .HasColumnType("datetime2");
 
@@ -174,23 +164,14 @@ namespace Repositorio.Migrations
                     b.Property<int>("IdVaga")
                         .HasColumnType("int");
 
-                    b.Property<string>("NomeArquivoOriginal")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<long>("TamanhoBytes")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("TipoConteudo")
+                    b.Property<string>("Transcricao")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -248,9 +229,6 @@ namespace Repositorio.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int>("IdUsuario")
-                        .HasColumnType("int");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -262,8 +240,6 @@ namespace Repositorio.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdUsuario");
 
                     b.ToTable("Vagas", (string)null);
                 });
@@ -298,17 +274,6 @@ namespace Repositorio.Migrations
                     b.Navigation("Criterio");
                 });
 
-            modelBuilder.Entity("Dominio.Entidades.Candidato", b =>
-                {
-                    b.HasOne("Dominio.Entidades.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("Dominio.Entidades.Criterio", b =>
                 {
                     b.HasOne("Dominio.Entidades.Vaga", "Vaga")
@@ -337,17 +302,6 @@ namespace Repositorio.Migrations
                     b.Navigation("Candidato");
 
                     b.Navigation("Vaga");
-                });
-
-            modelBuilder.Entity("Dominio.Entidades.Vaga", b =>
-                {
-                    b.HasOne("Dominio.Entidades.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("IdUsuario")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("Dominio.Entidades.Avaliacao", b =>

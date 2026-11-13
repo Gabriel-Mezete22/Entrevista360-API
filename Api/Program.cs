@@ -24,6 +24,7 @@ builder.Services.AddScoped<ICriterioRepositorio, CriterioRepositorio>();
 builder.Services.AddScoped<ICandidatoRepositorio, CandidatoRepositorio>();
 builder.Services.AddScoped<IEntrevistaRepositorio, EntrevistaRepositorio>();
 builder.Services.AddScoped<IAvaliacaoRepositorio, AvaliacaoRepositorio>();
+builder.Services.AddScoped<ISugestaoAvaliacaoRepositorio, SugestaoAvaliacaoRepositorio>();
 
 builder.Services.AddScoped<IUsuarioAplicacao, UsuarioAplicacao>();
 builder.Services.AddScoped<IVagaAplicacao, VagaAplicacao>();
